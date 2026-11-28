@@ -1,0 +1,936 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta
+      name="description"
+      content="Моя неделя — локальный персональный планировщик задач и заметок."
+    />
+    <title>Моя неделя</title>
+    <link rel="icon" href="data:," />
+    <link rel="stylesheet" href="styles.css?v=18" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Перейти к содержимому</a>
+
+    <div class="app-shell">
+      <header class="app-header">
+        <div class="header-primary">
+          <button
+            class="brand"
+            type="button"
+            data-view-target="planner"
+            aria-label="Открыть планировщик"
+          >
+            <span class="brand-mark" aria-hidden="true">
+              <span></span>
+              <span></span>
+              <span></span>
+            </span>
+            <span class="brand-copy">
+              <strong>Моя неделя</strong>
+              <small>Персональный планировщик</small>
+            </span>
+          </button>
+
+          <div class="week-toolbar" aria-label="Навигация по неделям">
+            <button
+              class="icon-button"
+              type="button"
+              data-week-action="previous"
+              aria-label="Предыдущая неделя"
+              title="Предыдущая неделя"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m14.5 6-6 6 6 6" />
+              </svg>
+            </button>
+            <button
+              class="week-label"
+              type="button"
+              data-week-action="current"
+              aria-label="Вернуться к текущей неделе"
+              title="Вернуться к текущей неделе"
+            >
+              Текущая неделя
+            </button>
+            <button
+              class="icon-button"
+              type="button"
+              data-week-action="next"
+              aria-label="Следующая неделя"
+              title="Следующая неделя"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="m9.5 6 6 6-6 6" />
+              </svg>
+            </button>
+          </div>
+
+          <div class="header-actions">
+            <span class="timezone-badge" title="Часовой пояс планировщика: Europe/Moscow">
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <circle cx="12" cy="12" r="8" />
+                <path d="M12 7v5l3 2" />
+              </svg>
+              Московское время
+            </span>
+
+            <button
+              id="create-task-button"
+              class="primary-button"
+              type="button"
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                <path d="M12 5v14M5 12h14" />
+              </svg>
+              Создать задачу
+            </button>
+          </div>
+        </div>
+
+        <nav class="section-nav" aria-label="Разделы планировщика">
+          <button class="nav-button" type="button" data-view-target="all-tasks">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M9 6h11M9 12h11M9 18h11" />
+              <path d="m4 6 1 1 2-2M4 12h3M4 18h3" />
+            </svg>
+            Все задачи
+          </button>
+          <button class="nav-button" type="button" data-view-target="notes">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M6 3h9l4 4v14H6z" />
+              <path d="M15 3v5h5M9 12h6M9 16h6" />
+            </svg>
+            Заметки
+          </button>
+          <button class="nav-button" type="button" data-view-target="archive">
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <path d="M4 7h16v14H4zM3 3h18v4H3zM9 11h6" />
+            </svg>
+            Архив
+          </button>
+          <span class="nav-spacer" aria-hidden="true"></span>
+          <button
+            class="nav-button nav-button-icon"
+            type="button"
+            data-view-target="settings"
+            aria-label="Настройки"
+            title="Настройки"
+          >
+            <svg viewBox="0 0 24 24" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.7 1.7 0 0 0 .34 1.88l.06.06-2.83 2.83-.06-.06a1.7 1.7 0 0 0-1.88-.34 1.7 1.7 0 0 0-1.03 1.56V21h-4v-.09A1.7 1.7 0 0 0 9 19.36a1.7 1.7 0 0 0-1.88.34l-.06.06-2.83-2.83.06-.06A1.7 1.7 0 0 0 4.63 15 1.7 1.7 0 0 0 3.08 14H3v-4h.09A1.7 1.7 0 0 0 4.64 9a1.7 1.7 0 0 0-.34-1.88l-.06-.06 2.83-2.83.06.06A1.7 1.7 0 0 0 9 4.63 1.7 1.7 0 0 0 10 3.08V3h4v.09A1.7 1.7 0 0 0 15 4.64a1.7 1.7 0 0 0 1.88-.34l.06-.06 2.83 2.83-.06.06A1.7 1.7 0 0 0 19.37 9 1.7 1.7 0 0 0 20.92 10H21v4h-.09A1.7 1.7 0 0 0 19.4 15Z" />
+            </svg>
+          </button>
+        </nav>
+      </header>
+
+      <main id="main-content" class="app-main" tabindex="-1">
+        <section class="app-view" data-view="planner" aria-labelledby="planner-title">
+          <div class="view-heading planner-heading">
+            <div>
+              <p class="eyebrow">План на неделю</p>
+              <h1 id="planner-title" tabindex="-1">Сегодня</h1>
+              <p id="selected-day-caption">Выбранный день по московскому времени</p>
+            </div>
+            <span class="view-status" id="week-status">Текущая неделя</span>
+          </div>
+
+          <section class="first-run-hints" id="first-run-hints" aria-label="Подсказки для первого запуска" hidden>
+            <article class="first-run-hint" data-hint-id="create-task">
+              <div>
+                <strong>Создавайте задачи</strong>
+                <span>Нажмите «Создать задачу» в шапке или знак «+» рядом с нужным часом.</span>
+              </div>
+              <button type="button" data-dismiss-hint="create-task" aria-label="Закрыть подсказку о создании задачи" title="Закрыть">×</button>
+            </article>
+            <article class="first-run-hint" data-hint-id="drag-task">
+              <div>
+                <strong>Перетаскивайте задачи</strong>
+                <span>Задачу можно перенести мышью на другой час, день или неделю.</span>
+              </div>
+              <button type="button" data-dismiss-hint="drag-task" aria-label="Закрыть подсказку о переносе задач" title="Закрыть">×</button>
+            </article>
+            <article class="first-run-hint" data-hint-id="undated-tasks">
+              <div>
+                <strong>Сохраняйте задачи без даты</strong>
+                <span>Они находятся в сворачиваемой панели «Без даты» слева.</span>
+              </div>
+              <button type="button" data-dismiss-hint="undated-tasks" aria-label="Закрыть подсказку о задачах без даты" title="Закрыть">×</button>
+            </article>
+            <article class="first-run-hint" data-hint-id="notes">
+              <div>
+                <strong>Записывайте мысли отдельно</strong>
+                <span>Самостоятельные заметки создаются в разделе «Заметки».</span>
+              </div>
+              <button type="button" data-dismiss-hint="notes" aria-label="Закрыть подсказку о заметках" title="Закрыть">×</button>
+            </article>
+          </section>
+
+          <div class="planner-layout" id="planner-layout" aria-label="Календарный планировщик">
+            <aside class="undated-panel" id="undated-panel" aria-labelledby="undated-title">
+              <div class="undated-panel-heading">
+                <h2 id="undated-title">
+                  <span class="undated-title-text">Без даты</span>
+                  <span class="count-badge" id="undated-count">0</span>
+                </h2>
+                <button
+                  class="panel-toggle"
+                  id="undated-toggle"
+                  type="button"
+                  aria-expanded="true"
+                  aria-controls="undated-panel-content"
+                  aria-label="Свернуть панель «Без даты»"
+                  title="Свернуть панель «Без даты»"
+                >
+                  <span aria-hidden="true">−</span>
+                </button>
+              </div>
+              <div class="undated-panel-content" id="undated-panel-content">
+                <button
+                  id="add-undated-task"
+                  class="subtle-add-button"
+                  type="button"
+                >
+                  <span aria-hidden="true">+</span>
+                  Добавить задачу
+                </button>
+                <div class="calendar-task-list" id="undated-task-list"></div>
+                <p class="calendar-empty" id="undated-empty">Задач без даты пока нет</p>
+              </div>
+            </aside>
+
+            <section class="day-card" aria-labelledby="day-card-title">
+              <header class="day-card-heading">
+                <div>
+                  <p class="day-card-kicker" id="day-card-kicker">Выбранный день</p>
+                  <h2 id="day-card-title">Сегодня</h2>
+                </div>
+                <span class="day-timezone">Москва · 24 часа</span>
+              </header>
+
+              <p class="calendar-summary-empty" id="selected-day-empty" hidden>На этот день задач пока нет.</p>
+
+              <div class="day-timeline-scroll" id="day-timeline-scroll" tabindex="0">
+                <section class="untimed-zone" aria-labelledby="untimed-title">
+                  <div class="untimed-zone-heading">
+                    <h3 id="untimed-title">Без времени</h3>
+                    <button
+                      id="add-untimed-task"
+                      class="slot-add-button"
+                      type="button"
+                      aria-label="Добавить задачу без времени"
+                    >+</button>
+                  </div>
+                  <div class="calendar-task-list" id="untimed-task-list"></div>
+                  <p class="calendar-empty" id="untimed-empty">Нет задач без назначенного часа</p>
+                </section>
+
+                <div class="hour-grid" id="hour-grid" aria-label="Почасовой план"></div>
+              </div>
+            </section>
+
+            <section class="week-overview" aria-labelledby="week-overview-title">
+              <div class="week-overview-heading">
+                <div class="week-overview-copy">
+                  <h2 id="week-overview-title">Неделя</h2>
+                  <div class="week-overview-meta">
+                    <p id="week-overview-range">С понедельника по воскресенье</p>
+                    <p class="week-empty-label" id="week-empty" hidden>Задач пока нет</p>
+                  </div>
+                </div>
+                <span class="muted-label">7 дней</span>
+              </div>
+              <div class="week-days" id="week-days"></div>
+            </section>
+          </div>
+        </section>
+
+        <section class="app-view" data-view="all-tasks" aria-labelledby="all-tasks-title" hidden>
+          <div class="view-heading">
+            <div>
+              <p class="eyebrow">Общий список</p>
+              <h1 id="all-tasks-title" tabindex="-1">Все задачи</h1>
+              <p>Активные задачи с датами и без дат — по срокам и без поиска.</p>
+            </div>
+            <button class="secondary-button" type="button" data-view-target="planner">
+              Вернуться в планировщик
+            </button>
+          </div>
+
+          <section class="all-tasks-week" aria-labelledby="all-tasks-week-title">
+            <div class="all-tasks-week-heading">
+              <div>
+                <p class="eyebrow">Перенос без времени</p>
+                <h2 id="all-tasks-week-title">Неделя назначения</h2>
+                <p id="all-tasks-week-range"></p>
+              </div>
+              <div class="all-tasks-week-actions" aria-label="Навигация недели назначения">
+                <button class="secondary-button" id="all-tasks-week-previous" type="button">Предыдущая</button>
+                <button class="secondary-button" id="all-tasks-week-current" type="button">Текущая неделя</button>
+                <button class="secondary-button" id="all-tasks-week-next" type="button">Следующая</button>
+              </div>
+            </div>
+            <div class="all-tasks-week-strip" id="all-tasks-week-strip" aria-label="Перетащите задачу на нужный день"></div>
+          </section>
+
+          <div class="all-tasks-empty empty-state empty-state-panel" id="all-tasks-empty" hidden>
+            <span class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <path d="M15 10h25M15 24h25M15 38h25" />
+                <path d="m5 10 3 3 5-6M5 24h7M5 38h7" />
+              </svg>
+            </span>
+            <h2>Активных задач нет</h2>
+            <p>Созданные задачи будут распределены здесь по срокам.</p>
+          </div>
+
+          <div class="all-tasks-groups" id="all-tasks-groups"></div>
+        </section>
+
+        <section class="app-view" data-view="notes" aria-labelledby="notes-title" hidden>
+          <div class="view-heading">
+            <div>
+              <p class="eyebrow">Отдельно от задач</p>
+              <h1 id="notes-title" tabindex="-1">Заметки</h1>
+              <p>Самостоятельное пространство для мыслей, идей и наблюдений.</p>
+            </div>
+            <div class="view-heading-actions">
+              <button class="primary-button" id="create-note-button" type="button">+ Новая заметка</button>
+              <button class="secondary-button" type="button" data-view-target="planner">
+                Вернуться в планировщик
+              </button>
+            </div>
+          </div>
+
+          <div class="notes-list" id="notes-list" aria-live="polite"></div>
+          <div class="empty-state empty-state-panel" id="notes-empty-state">
+            <span class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <path d="M11 5h20l8 8v30H11z" />
+                <path d="M31 5v9h9M18 23h14M18 30h14M18 37h9" />
+              </svg>
+            </span>
+            <h2>Заметок пока нет</h2>
+            <p>Нажмите «Новая заметка», чтобы сохранить мысль, идею или наблюдение.</p>
+          </div>
+        </section>
+
+        <section class="app-view" data-view="archive" aria-labelledby="archive-title" hidden>
+          <div class="view-heading">
+            <div>
+              <p class="eyebrow">Завершённые дела</p>
+              <h1 id="archive-title" tabindex="-1">Архив</h1>
+              <p>Здесь хранятся выполненные обычные задачи.</p>
+            </div>
+            <button class="secondary-button" type="button" data-view-target="planner">
+              Вернуться в планировщик
+            </button>
+          </div>
+          <div class="archive-list" id="archive-list" aria-live="polite" hidden></div>
+          <div class="empty-state empty-state-panel" id="archive-empty-state">
+            <span class="empty-state-icon" aria-hidden="true">
+              <svg viewBox="0 0 48 48">
+                <path d="M8 15h32v28H8zM6 6h36v9H6zM18 23h12" />
+              </svg>
+            </span>
+            <h2>Архив пуст</h2>
+            <p>Выполненные обычные задачи появятся здесь автоматически.</p>
+          </div>
+        </section>
+
+        <section class="app-view" data-view="settings" aria-labelledby="settings-title" hidden>
+          <div class="view-heading">
+            <div>
+              <p class="eyebrow">Параметры приложения</p>
+              <h1 id="settings-title" tabindex="-1">Настройки</h1>
+              <p>Информация о хранении данных и часовом поясе планировщика.</p>
+            </div>
+            <button class="secondary-button" type="button" data-view-target="planner">
+              Вернуться в планировщик
+            </button>
+          </div>
+
+          <div class="settings-grid">
+            <article class="settings-card">
+              <span class="settings-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <path d="M4 6h16v12H4zM8 10h8M8 14h5" />
+                </svg>
+              </span>
+              <div>
+                <h2>Локальное хранение</h2>
+                <p>Данные сохраняются только в этом браузере на этом компьютере.</p>
+                <p class="settings-note">Очистка данных этого сайта в браузере безвозвратно удалит весь план.</p>
+              </div>
+            </article>
+            <article class="settings-card">
+              <span class="settings-icon" aria-hidden="true">↮</span>
+              <div>
+                <h2>Без синхронизации</h2>
+                <p>Облачная синхронизация, экспорт и импорт в этой версии отсутствуют.</p>
+              </div>
+            </article>
+            <article class="settings-card">
+              <span class="settings-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24">
+                  <circle cx="12" cy="12" r="8" />
+                  <path d="M12 7v5l3 2" />
+                </svg>
+              </span>
+              <div>
+                <h2>Часовой пояс</h2>
+                <p>Часовой пояс планировщика: Москва (<code>Europe/Moscow</code>)</p>
+                <p class="settings-note">Текущий сдвиг: <strong id="timezone-offset">вычисляется…</strong></p>
+              </div>
+            </article>
+            <article class="settings-card settings-card-danger">
+              <div>
+                <h2>Удаление данных</h2>
+                <p>Будут безвозвратно удалены все задачи, повторения, архив, заметки и настройки.</p>
+              </div>
+              <button type="button" class="danger-button" id="delete-all-data-button">Удалить все данные</button>
+            </article>
+          </div>
+        </section>
+      </main>
+
+      <div class="sr-only" role="status" aria-live="polite" id="view-status"></div>
+    </div>
+
+    <div class="storage-alert" id="storage-error" role="alert" hidden>
+      <strong>Не удалось сохранить данные в браузере</strong>
+      <span>Последнее изменение не применено. Повторите действие после освобождения места или проверки настроек браузера.</span>
+    </div>
+
+    <div class="blocking-overlay" id="data-load-blocker" hidden>
+      <section
+        class="blocking-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="data-load-title"
+        aria-describedby="data-load-message"
+      >
+        <span class="blocking-icon" aria-hidden="true">!</span>
+        <h2 id="data-load-title">Не удалось загрузить данные</h2>
+        <p id="data-load-message">
+          Сохранённые данные не изменены. Планировщик заблокирован, чтобы не перезаписать их.
+        </p>
+        <button class="danger-button" id="reset-corrupt-data" type="button">
+          Удалить повреждённые данные и начать заново
+        </button>
+      </section>
+    </div>
+
+    <div class="modal-overlay" id="delete-all-data-overlay" hidden>
+      <section
+        class="task-dialog settings-reset-dialog"
+        id="delete-all-data-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="delete-all-data-title"
+        aria-describedby="delete-all-data-description"
+      >
+        <header class="task-dialog-header">
+          <div>
+            <p class="eyebrow">Необратимое действие</p>
+            <h2 id="delete-all-data-title">Удалить все данные?</h2>
+            <p id="delete-all-data-description">Восстановить данные после удаления будет невозможно.</p>
+          </div>
+          <button class="dialog-close-button" id="delete-all-data-close" type="button" aria-label="Закрыть окно удаления данных" title="Закрыть">×</button>
+        </header>
+        <form class="task-form" id="delete-all-data-form">
+          <div class="reset-data-summary">
+            <strong>Будут удалены:</strong>
+            <ul>
+              <li>обычные и повторяющиеся задачи;</li>
+              <li>исключения и история повторений;</li>
+              <li>архив выполненных задач;</li>
+              <li>заметки и настройки.</li>
+            </ul>
+          </div>
+          <div class="form-field">
+            <label for="delete-all-data-confirmation">Для подтверждения введите <strong>УДАЛИТЬ</strong></label>
+            <input id="delete-all-data-confirmation" type="text" autocomplete="off" spellcheck="false" aria-describedby="delete-all-data-help" />
+            <p class="field-help" id="delete-all-data-help">Кнопка станет доступна только при точном совпадении.</p>
+          </div>
+          <p class="form-submit-error" id="delete-all-data-error" role="alert" hidden></p>
+          <footer class="task-dialog-actions">
+            <span class="keyboard-hint"><kbd>Esc</kbd> — отменить</span>
+            <div>
+              <button class="secondary-button" id="delete-all-data-cancel" type="button">Отмена</button>
+              <button class="danger-button" id="delete-all-data-confirm" type="submit" disabled>Удалить безвозвратно</button>
+            </div>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-overlay" id="task-create-overlay" hidden>
+      <section
+        class="task-dialog"
+        id="task-create-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-create-title"
+        aria-describedby="task-create-hint"
+      >
+        <header class="task-dialog-header">
+          <div>
+            <p class="eyebrow">Новая задача</p>
+            <h2 id="task-create-title">Создать задачу</h2>
+            <p id="task-create-hint">Название сформируется автоматически из описания.</p>
+          </div>
+          <button
+            class="dialog-close-button"
+            id="task-create-close"
+            type="button"
+            aria-label="Закрыть форму создания задачи"
+            title="Закрыть"
+          >×</button>
+        </header>
+
+        <form class="task-form" id="task-create-form" novalidate>
+          <div class="form-field form-field-wide">
+            <div class="form-label-row">
+              <label for="task-description">Описание <span aria-hidden="true">*</span></label>
+              <span class="character-count" id="task-description-count">0 / 3000</span>
+            </div>
+            <textarea
+              id="task-description"
+              name="description"
+              rows="6"
+              maxlength="3000"
+              aria-describedby="task-description-error"
+              placeholder="Например: нужно подготовить материалы к встрече с командой"
+              required
+            ></textarea>
+            <p class="field-error" id="task-description-error" hidden></p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="task-date">Дата</label>
+              <input
+                id="task-date"
+                name="date"
+                type="date"
+                aria-describedby="task-date-help task-date-error"
+              />
+              <p class="field-help" id="task-date-help">Оставьте пустым для задачи без даты.</p>
+              <p class="field-error" id="task-date-error" hidden></p>
+            </div>
+
+            <div class="form-field">
+              <label for="task-hour">Время начала</label>
+              <select id="task-hour" name="hour">
+                <option value="">Без времени</option>
+              </select>
+            </div>
+
+            <fieldset class="form-field task-type-fieldset">
+              <legend>Тип задачи</legend>
+              <div class="segmented-control">
+                <label>
+                  <input type="radio" name="taskType" value="work" checked />
+                  <span>Рабочая</span>
+                </label>
+                <label>
+                  <input type="radio" name="taskType" value="personal" />
+                  <span>Личная</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-field">
+              <label for="task-priority">Срочность</label>
+              <select id="task-priority" name="priority">
+                <option value="none" selected>Без срочности</option>
+                <option value="medium">Средняя</option>
+                <option value="high">Высокая</option>
+              </select>
+            </div>
+          </div>
+
+          <section class="recurrence-fields" aria-labelledby="task-recurrence-heading">
+            <h3 id="task-recurrence-heading">Повторение</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="task-recurrence">Как повторять</label>
+                <select id="task-recurrence" name="recurrence">
+                  <option value="none" selected>Не повторять</option>
+                  <option value="daily">Ежедневно</option>
+                  <option value="weekly">Еженедельно</option>
+                  <option value="weekdays">По выбранным дням недели</option>
+                </select>
+              </div>
+              <div class="form-field recurrence-end-mode" hidden>
+                <label for="task-recurrence-end-mode">Окончание</label>
+                <select id="task-recurrence-end-mode" name="recurrenceEndMode">
+                  <option value="never" selected>Бессрочно</option>
+                  <option value="onDate">По указанную дату</option>
+                </select>
+              </div>
+              <fieldset class="form-field form-field-wide weekday-fieldset" id="task-weekdays-fieldset" aria-describedby="task-weekdays-help task-weekdays-error" hidden>
+                <legend>Дни недели</legend>
+                <div class="weekday-options">
+                  <label><input type="checkbox" name="weekday" value="1" /><span>Пн</span></label>
+                  <label><input type="checkbox" name="weekday" value="2" /><span>Вт</span></label>
+                  <label><input type="checkbox" name="weekday" value="3" /><span>Ср</span></label>
+                  <label><input type="checkbox" name="weekday" value="4" /><span>Чт</span></label>
+                  <label><input type="checkbox" name="weekday" value="5" /><span>Пт</span></label>
+                  <label><input type="checkbox" name="weekday" value="6" /><span>Сб</span></label>
+                  <label><input type="checkbox" name="weekday" value="7" /><span>Вс</span></label>
+                </div>
+                <p class="field-help" id="task-weekdays-help">Для еженедельной задачи выберите один день.</p>
+                <p class="field-error" id="task-weekdays-error" hidden></p>
+              </fieldset>
+              <div class="form-field recurrence-end-date" hidden>
+                <label for="task-recurrence-end-date">Дата окончания</label>
+                <input id="task-recurrence-end-date" name="recurrenceEndDate" type="date" aria-describedby="task-recurrence-end-date-error" />
+                <p class="field-error" id="task-recurrence-end-date-error" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <p class="form-submit-error" id="task-submit-error" role="alert" hidden></p>
+
+          <footer class="task-dialog-actions">
+            <span class="keyboard-hint"><kbd>Ctrl</kbd> + <kbd>Enter</kbd> — создать</span>
+            <div>
+              <button class="secondary-button" id="task-create-cancel" type="button">Отмена</button>
+              <button class="primary-button" type="submit">Создать задачу</button>
+            </div>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-overlay" id="task-edit-overlay" hidden>
+      <section
+        class="task-dialog"
+        id="task-edit-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="task-edit-title"
+        aria-describedby="task-edit-save-status"
+      >
+        <header class="task-dialog-header">
+          <div>
+            <p class="eyebrow">Редактирование</p>
+            <h2 id="task-edit-title">Изменить задачу</h2>
+            <p>Изменения сохраняются автоматически.</p>
+          </div>
+          <button
+            class="dialog-close-button"
+            id="task-edit-close"
+            type="button"
+            aria-label="Закрыть редактор задачи"
+            title="Закрыть"
+          >×</button>
+        </header>
+
+        <form class="task-form" id="task-edit-form" novalidate>
+          <div class="form-field form-field-wide">
+            <div class="form-label-row">
+              <label for="task-edit-name">Название</label>
+              <span class="character-count" id="task-edit-name-count">0 / 100</span>
+            </div>
+            <input
+              id="task-edit-name"
+              name="title"
+              type="text"
+              maxlength="100"
+              aria-describedby="task-edit-name-error"
+            />
+            <p class="field-error" id="task-edit-name-error" hidden></p>
+          </div>
+
+          <div class="form-field form-field-wide">
+            <div class="form-label-row">
+              <label for="task-edit-description">Описание <span aria-hidden="true">*</span></label>
+              <span class="character-count" id="task-edit-description-count">0 / 3000</span>
+            </div>
+            <textarea
+              id="task-edit-description"
+              name="description"
+              rows="6"
+              maxlength="3000"
+              aria-describedby="task-edit-description-error"
+              required
+            ></textarea>
+            <p class="field-error" id="task-edit-description-error" hidden></p>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="task-edit-date">Дата</label>
+              <input
+                id="task-edit-date"
+                name="date"
+                type="date"
+                aria-describedby="task-edit-date-help task-edit-date-error"
+              />
+              <p class="field-help" id="task-edit-date-help">Оставьте пустым для задачи без даты.</p>
+              <p class="field-error" id="task-edit-date-error" hidden></p>
+            </div>
+
+            <div class="form-field">
+              <label for="task-edit-hour">Время начала</label>
+              <select id="task-edit-hour" name="hour">
+                <option value="">Без времени</option>
+              </select>
+            </div>
+
+            <fieldset class="form-field task-type-fieldset">
+              <legend>Тип задачи</legend>
+              <div class="segmented-control">
+                <label>
+                  <input type="radio" name="editTaskType" value="work" />
+                  <span>Рабочая</span>
+                </label>
+                <label>
+                  <input type="radio" name="editTaskType" value="personal" />
+                  <span>Личная</span>
+                </label>
+              </div>
+            </fieldset>
+
+            <div class="form-field">
+              <label for="task-edit-priority">Срочность</label>
+              <select id="task-edit-priority" name="priority">
+                <option value="none">Без срочности</option>
+                <option value="medium">Средняя</option>
+                <option value="high">Высокая</option>
+              </select>
+            </div>
+          </div>
+
+          <section class="quick-week-actions" aria-labelledby="quick-week-actions-title">
+            <div>
+              <h3 id="quick-week-actions-title">Быстрый перенос</h3>
+              <p>Дата изменится ровно на семь дней, назначенный час сохранится.</p>
+            </div>
+            <div>
+              <button class="secondary-button" id="task-week-earlier" type="button">На неделю раньше</button>
+              <button class="secondary-button" id="task-week-later" type="button">На неделю позже</button>
+            </div>
+          </section>
+
+          <section class="recurrence-fields" id="task-edit-recurrence-section" aria-labelledby="task-edit-recurrence-heading">
+            <h3 id="task-edit-recurrence-heading">Повторение</h3>
+            <div class="form-grid">
+              <div class="form-field">
+                <label for="task-edit-recurrence">Как повторять</label>
+                <select id="task-edit-recurrence" name="editRecurrence">
+                  <option value="none">Не повторять</option>
+                  <option value="daily">Ежедневно</option>
+                  <option value="weekly">Еженедельно</option>
+                  <option value="weekdays">По выбранным дням недели</option>
+                </select>
+              </div>
+              <div class="form-field" id="task-edit-recurrence-end-mode-field" hidden>
+                <label for="task-edit-recurrence-end-mode">Окончание</label>
+                <select id="task-edit-recurrence-end-mode">
+                  <option value="never">Бессрочно</option>
+                  <option value="onDate">По указанную дату</option>
+                </select>
+              </div>
+              <fieldset class="form-field form-field-wide weekday-fieldset" id="task-edit-weekdays-fieldset" aria-describedby="task-edit-weekdays-error" hidden>
+                <legend>Дни недели</legend>
+                <div class="weekday-options">
+                  <label><input type="checkbox" name="editWeekday" value="1" /><span>Пн</span></label>
+                  <label><input type="checkbox" name="editWeekday" value="2" /><span>Вт</span></label>
+                  <label><input type="checkbox" name="editWeekday" value="3" /><span>Ср</span></label>
+                  <label><input type="checkbox" name="editWeekday" value="4" /><span>Чт</span></label>
+                  <label><input type="checkbox" name="editWeekday" value="5" /><span>Пт</span></label>
+                  <label><input type="checkbox" name="editWeekday" value="6" /><span>Сб</span></label>
+                  <label><input type="checkbox" name="editWeekday" value="7" /><span>Вс</span></label>
+                </div>
+                <p class="field-error" id="task-edit-weekdays-error" hidden></p>
+              </fieldset>
+              <div class="form-field" id="task-edit-recurrence-end-date-field" hidden>
+                <label for="task-edit-recurrence-end-date">Дата окончания</label>
+                <input id="task-edit-recurrence-end-date" type="date" aria-describedby="task-edit-recurrence-end-date-error" />
+                <p class="field-error" id="task-edit-recurrence-end-date-error" hidden></p>
+              </div>
+            </div>
+          </section>
+
+          <p class="form-submit-error" id="task-edit-submit-error" role="alert" hidden></p>
+
+          <footer class="task-dialog-actions task-edit-actions">
+            <button class="danger-button" id="task-delete-button" type="button">Удалить</button>
+            <div class="edit-save-area">
+              <span class="save-status" id="task-edit-save-status" role="status" aria-live="polite">Сохранено</span>
+              <button class="secondary-button" id="task-edit-done" type="button">Готово</button>
+            </div>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-overlay modal-overlay--confirm" id="task-delete-overlay" hidden>
+      <section
+        class="confirm-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="task-delete-title"
+        aria-describedby="task-delete-message"
+      >
+        <h2 id="task-delete-title">Удалить задачу?</h2>
+        <p id="task-delete-message"></p>
+        <p class="confirm-warning">Задача будет удалена безвозвратно. Корзины нет.</p>
+        <div class="confirm-actions">
+          <button class="secondary-button" id="task-delete-cancel" type="button">Отмена</button>
+          <button class="danger-button" id="task-delete-confirm" type="button">Удалить</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-overlay modal-overlay--confirm" id="archive-delete-overlay" hidden>
+      <section
+        class="confirm-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="archive-delete-title"
+        aria-describedby="archive-delete-message"
+      >
+        <h2 id="archive-delete-title">Удалить задачу из архива?</h2>
+        <p id="archive-delete-message"></p>
+        <p class="confirm-warning">Задача будет удалена безвозвратно.</p>
+        <div class="confirm-actions">
+          <button class="secondary-button" id="archive-delete-cancel" type="button">Отмена</button>
+          <button class="danger-button" id="archive-delete-confirm" type="button">Удалить</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-overlay modal-overlay--confirm" id="all-tasks-delete-overlay" hidden>
+      <section
+        class="confirm-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="all-tasks-delete-title"
+        aria-describedby="all-tasks-delete-message"
+      >
+        <h2 id="all-tasks-delete-title">Удалить задачу?</h2>
+        <p id="all-tasks-delete-message"></p>
+        <p class="confirm-warning">Задача будет удалена безвозвратно. Корзины нет.</p>
+        <div class="confirm-actions">
+          <button class="secondary-button" id="all-tasks-delete-cancel" type="button">Отмена</button>
+          <button class="danger-button" id="all-tasks-delete-confirm" type="button">Удалить</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-overlay modal-overlay--confirm" id="note-delete-overlay" hidden>
+      <section
+        class="confirm-dialog"
+        role="alertdialog"
+        aria-modal="true"
+        aria-labelledby="note-delete-title"
+        aria-describedby="note-delete-message"
+      >
+        <h2 id="note-delete-title">Удалить заметку?</h2>
+        <p id="note-delete-message"></p>
+        <p class="confirm-warning">Заметка будет удалена безвозвратно. Корзины нет.</p>
+        <div class="confirm-actions">
+          <button class="secondary-button" id="note-delete-cancel" type="button">Отмена</button>
+          <button class="danger-button" id="note-delete-confirm" type="button">Удалить</button>
+        </div>
+      </section>
+    </div>
+
+    <div class="modal-overlay" id="archive-restore-overlay" hidden>
+      <section
+        class="task-dialog archive-restore-dialog"
+        id="archive-restore-dialog"
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby="archive-restore-title"
+        aria-describedby="archive-restore-task-name"
+      >
+        <header class="task-dialog-header">
+          <div>
+            <p class="eyebrow">Возврат в план</p>
+            <h2 id="archive-restore-title">Восстановить задачу</h2>
+            <p id="archive-restore-task-name"></p>
+          </div>
+          <button
+            class="dialog-close-button"
+            id="archive-restore-close"
+            type="button"
+            aria-label="Закрыть форму восстановления"
+            title="Закрыть"
+          >×</button>
+        </header>
+
+        <form class="task-form" id="archive-restore-form" novalidate>
+          <fieldset class="form-field form-field-wide task-type-fieldset" id="archive-restore-destination-fieldset" aria-describedby="archive-restore-destination-error">
+            <legend>Куда восстановить</legend>
+            <div class="segmented-control archive-restore-destination">
+              <label>
+                <input type="radio" name="restoreDestination" value="dated" />
+                <span>На дату</span>
+              </label>
+              <label>
+                <input type="radio" name="restoreDestination" value="today" />
+                <span>Сегодня без времени</span>
+              </label>
+              <label>
+                <input type="radio" name="restoreDestination" value="undated" />
+                <span>Без даты</span>
+              </label>
+            </div>
+            <p class="field-error" id="archive-restore-destination-error" hidden></p>
+          </fieldset>
+
+          <div class="form-grid">
+            <div class="form-field">
+              <label for="archive-restore-date">Дата</label>
+              <input id="archive-restore-date" name="restoreDate" type="date" disabled aria-describedby="archive-restore-date-error" />
+              <p class="field-error" id="archive-restore-date-error" hidden></p>
+            </div>
+            <div class="form-field">
+              <label for="archive-restore-hour">Время начала</label>
+              <select id="archive-restore-hour" name="restoreHour" disabled>
+                <option value="">Без времени</option>
+              </select>
+            </div>
+          </div>
+
+          <p class="form-submit-error" id="archive-restore-submit-error" role="alert" hidden></p>
+
+          <footer class="task-dialog-actions">
+            <span class="keyboard-hint">Сначала выберите место в плане</span>
+            <div>
+              <button class="secondary-button" id="archive-restore-cancel" type="button">Отмена</button>
+              <button class="primary-button" type="submit">Восстановить</button>
+            </div>
+          </footer>
+        </form>
+      </section>
+    </div>
+
+    <div class="modal-overlay modal-overlay--confirm" id="recurrence-scope-overlay" hidden>
+      <section class="confirm-dialog recurrence-scope-dialog" role="dialog" aria-modal="true" aria-labelledby="recurrence-scope-title" aria-describedby="recurrence-scope-message">
+        <h2 id="recurrence-scope-title">К каким повторениям применить?</h2>
+        <p id="recurrence-scope-message">Выберите область действия.</p>
+        <p class="confirm-warning" id="recurrence-scope-warning" hidden></p>
+        <div class="scope-actions">
+          <button class="secondary-button" type="button" data-recurrence-scope="this">Только этот экземпляр</button>
+          <button class="secondary-button" type="button" data-recurrence-scope="future">Этот и все будущие</button>
+          <button class="secondary-button" type="button" data-recurrence-scope="all">Всё правило целиком</button>
+        </div>
+        <button class="quiet-button" id="recurrence-scope-cancel" type="button">Отмена</button>
+      </section>
+    </div>
+
+    <div class="toast" id="app-toast" role="status" aria-live="polite" hidden></div>
+
+    <script src="script.js?v=23"></script>
+  </body>
+</html>
